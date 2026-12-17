@@ -22,6 +22,8 @@ Run the final command even after a failure. It removes this lab's Docker volumes
 
 ## Design
 
+I configured Gitea to search issues directly in SQLite. The search test queries a newly created issue immediately, so it needs to see committed data without waiting for a separate search index to update.
+
 ```mermaid
 flowchart LR
     Runner --> Setup[Private repository and actors]
