@@ -1,0 +1,903 @@
+{
+  "info": {
+    "name": "FakeRESTApi | contract exercise",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "GET All Activities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"title\", \"completed\", \"dueDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"completed\": {\"type\": \"boolean\"}, \"dueDate\": {\"type\": \"string\"}}}, \"minItems\": 1}))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Activities"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"completed\", \"dueDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"completed\": {\"type\": \"boolean\"}, \"dueDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{activityId}},\n  \"title\": \"Activity\",\n  \"completed\": false,\n  \"dueDate\": \"2030-01-01T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Activities"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Activity by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"completed\", \"dueDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"completed\": {\"type\": \"boolean\"}, \"dueDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Requested identity',()=>pm.expect(pm.response.json().id).eq(Number(pm.environment.get('activityId'))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Activities/{{activityId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Activity",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/Activities/{{activityId}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Activity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"completed\", \"dueDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"completed\": {\"type\": \"boolean\"}, \"dueDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{activityId}},\n  \"title\": \"Activity\",\n  \"completed\": false,\n  \"dueDate\": \"2030-01-01T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Activities/{{activityId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authors",
+      "item": [
+        {
+          "name": "GET All Authors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"firstName\", \"lastName\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"firstName\": {\"type\": \"string\"}, \"lastName\": {\"type\": \"string\"}}}, \"minItems\": 1}))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Authors"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"firstName\", \"lastName\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"firstName\": {\"type\": \"string\"}, \"lastName\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{authorId}},\n  \"idBook\": 1,\n  \"firstName\": \"Synthetic\",\n  \"lastName\": \"Author\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Authors"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Author by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"firstName\", \"lastName\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"firstName\": {\"type\": \"string\"}, \"lastName\": {\"type\": \"string\"}}}))",
+                  "pm.test('Requested identity',()=>pm.expect(pm.response.json().id).eq(Number(pm.environment.get('authorId'))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Authors/{{authorId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"firstName\", \"lastName\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"firstName\": {\"type\": \"string\"}, \"lastName\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{authorId}},\n  \"idBook\": 1,\n  \"firstName\": \"Synthetic\",\n  \"lastName\": \"Author\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Authors/{{authorId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Author",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/Authors/{{authorId}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Authors by Book ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"firstName\", \"lastName\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"firstName\": {\"type\": \"string\"}, \"lastName\": {\"type\": \"string\"}}}, \"minItems\": 1}))",
+                  "pm.test('Book relationship',()=>pm.response.json().forEach(row=>pm.expect(row.idBook).eq(Number(pm.environment.get('bookId')))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Authors/authors/books/{{bookId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "GET All Books",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"title\", \"description\", \"pageCount\", \"excerpt\", \"publishDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"pageCount\": {\"type\": \"integer\"}, \"excerpt\": {\"type\": \"string\"}, \"publishDate\": {\"type\": \"string\"}}}, \"minItems\": 1}))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Books"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"description\", \"pageCount\", \"excerpt\", \"publishDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"pageCount\": {\"type\": \"integer\"}, \"excerpt\": {\"type\": \"string\"}, \"publishDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{bookId}},\n  \"title\": \"Synthetic book\",\n  \"description\": \"Exercise\",\n  \"pageCount\": 10,\n  \"excerpt\": \"Text\",\n  \"publishDate\": \"2030-01-01T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Books"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Book by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"description\", \"pageCount\", \"excerpt\", \"publishDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"pageCount\": {\"type\": \"integer\"}, \"excerpt\": {\"type\": \"string\"}, \"publishDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Requested identity',()=>pm.expect(pm.response.json().id).eq(Number(pm.environment.get('bookId'))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Books/{{bookId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Book",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"title\", \"description\", \"pageCount\", \"excerpt\", \"publishDate\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"title\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}, \"pageCount\": {\"type\": \"integer\"}, \"excerpt\": {\"type\": \"string\"}, \"publishDate\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{bookId}},\n  \"title\": \"Synthetic book\",\n  \"description\": \"Exercise\",\n  \"pageCount\": 10,\n  \"excerpt\": \"Text\",\n  \"publishDate\": \"2030-01-01T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Books/{{bookId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/Books/{{bookId}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CoverPhotos",
+      "item": [
+        {
+          "name": "GET All CoverPhotos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"url\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"url\": {\"type\": \"string\"}}}, \"minItems\": 1}))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/CoverPhotos"
+          },
+          "response": []
+        },
+        {
+          "name": "Create CoverPhoto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"url\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"url\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{coverPhotoId}},\n  \"idBook\": 1,\n  \"url\": \"https://example.invalid/cover\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/CoverPhotos"
+          },
+          "response": []
+        },
+        {
+          "name": "GET CoverPhoto by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"url\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"url\": {\"type\": \"string\"}}}))",
+                  "pm.test('Requested identity',()=>pm.expect(pm.response.json().id).eq(Number(pm.environment.get('coverPhotoId'))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/CoverPhotos/{{coverPhotoId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update CoverPhoto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"url\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"url\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{coverPhotoId}},\n  \"idBook\": 1,\n  \"url\": \"https://example.invalid/cover\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/CoverPhotos/{{coverPhotoId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE CoverPhoto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/CoverPhotos/{{coverPhotoId}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET CoverPhotos by Book ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"idBook\", \"url\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"idBook\": {\"type\": \"integer\"}, \"url\": {\"type\": \"string\"}}}, \"minItems\": 1}))",
+                  "pm.test('Book relationship',()=>pm.response.json().forEach(row=>pm.expect(row.idBook).eq(Number(pm.environment.get('bookId')))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/CoverPhotos/books/covers/{{bookId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get all users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"userName\", \"password\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"userName\": {\"type\": \"string\"}, \"password\": {\"type\": \"string\"}}}, \"minItems\": 1}))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Users"
+          },
+          "response": []
+        },
+        {
+          "name": "Create user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"userName\", \"password\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"userName\": {\"type\": \"string\"}, \"password\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{userId}},\n  \"userName\": \"synthetic\",\n  \"password\": \"fictional-example-only\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Users"
+          },
+          "response": []
+        },
+        {
+          "name": "Get user id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"userName\", \"password\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"userName\": {\"type\": \"string\"}, \"password\": {\"type\": \"string\"}}}))",
+                  "pm.test('Requested identity',()=>pm.expect(pm.response.json().id).eq(Number(pm.environment.get('userId'))))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Users/{{userId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Response contract',()=>pm.response.to.have.jsonSchema({\"type\": \"object\", \"required\": [\"id\", \"userName\", \"password\"], \"properties\": {\"id\": {\"type\": \"integer\"}, \"userName\": {\"type\": \"string\"}, \"password\": {\"type\": \"string\"}}}))",
+                  "pm.test('Echo submitted fields',()=>{const sent=JSON.parse(pm.variables.replaceIn(pm.request.body.raw));const received=pm.response.json();Object.keys(sent).forEach(k=>pm.expect(received[k]===sent[k],k).eq(true))})"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{userId}},\n  \"userName\": \"synthetic\",\n  \"password\": \"fictional-example-only\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Users/{{userId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/Users/{{userId}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Negative cases",
+      "item": [
+        {
+          "name": "GET User with Invalid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404))",
+                  "pm.test('Problem status',()=>pm.expect(pm.response.json().status).eq(404))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Users/99999"
+          },
+          "response": []
+        },
+        {
+          "name": "GET Activity with Invalid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404',()=>pm.response.to.have.status(404))",
+                  "pm.test('Problem status',()=>pm.expect(pm.response.json().status).eq(404))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/v1/Activities/99999"
+          },
+          "response": []
+        },
+        {
+          "name": "Create User with Invalid Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400',()=>pm.response.to.have.status(400))",
+                  "pm.test('Problem status',()=>pm.expect(pm.response.json().status).eq(400))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"invalid\",\n  \"userName\": 42,\n  \"password\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Users"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Activity with Empty Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{url}}/api/v1/Activities"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Non-Existent User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200',()=>pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{url}}/api/v1/Users/99999"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if(pm.environment.get('url')!=='https://fakerestapi.azurewebsites.net') throw Error('Check the environment')",
+          "if(pm.request.method!=='GET' && pm.environment.get('allowWrites')!=='yes') pm.execution.skipRequest()"
+        ]
+      }
+    }
+  ]
+}

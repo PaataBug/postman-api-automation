@@ -1,0 +1,20 @@
+[
+  {
+    "payload": "{}"
+  },
+  {
+    "payload": "{\"title\":\"\"}"
+  },
+  {
+    "payload": "{\"title\":null}"
+  },
+  {
+    "payload": "{\"title\":42}"
+  },
+  {
+    "payload": "{\"title\":[]}"
+  },
+  {
+    "payload": "{"
+  }
+]

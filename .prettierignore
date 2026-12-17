@@ -1,0 +1,8 @@
+node_modules
+.lab
+reports
+playwright-report
+test-results
+package-lock.json
+evidence
+*.postman_collection.json

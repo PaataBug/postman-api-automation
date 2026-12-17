@@ -1,0 +1,41 @@
+{
+  "name": "FakeRESTApi read only",
+  "values": [
+    {
+      "key": "url",
+      "value": "https://fakerestapi.azurewebsites.net",
+      "enabled": true
+    },
+    {
+      "key": "allowWrites",
+      "value": "no",
+      "enabled": true
+    },
+    {
+      "key": "activityId",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "authorId",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "bookId",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "coverPhotoId",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

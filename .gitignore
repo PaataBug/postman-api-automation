@@ -1,0 +1,12 @@
+node_modules/
+.lab/
+.env*
+!.env.example
+playwright-report/
+test-results/
+reports/
+blob-report/
+*.log
+*.zip
+*.local.json
+.DS_Store

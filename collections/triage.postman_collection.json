@@ -1,0 +1,1093 @@
+{
+  "info": {
+    "name": "Private issue triage",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if(pm.environment.get('baseUrl')!=='http://127.0.0.1:43872/api/v1') throw Error('Local lab only')",
+          "if(!/^triage-[a-f0-9]+$/.test(pm.environment.get('repo'))) throw Error('Unknown repository')",
+          "pm.variables.set('resource',pm.environment.get('baseUrl')+'/repos/owner0/'+pm.environment.get('repo'))"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('No server error',()=>pm.expect(pm.response.code).below(500))",
+          "if(pm.response.code===200||pm.response.code===201){",
+          " pm.test('JSON content type',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'))",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Access",
+      "item": [
+        {
+          "name": "Owner identity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/user"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Account',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.login).eq('owner0')",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No credentials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token invalid"
+              }
+            ],
+            "url": "{{baseUrl}}/user"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Report a refund failure",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{caseTitle}}\",\n  \"body\": \"Synthetic QA case\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Issue identity and submitted title',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.title).eq(pm.variables.get('caseTitle')); pm.variables.set('idx',data.number)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reader sees report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{readerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Persisted open state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('open');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reader cannot close owner report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{readerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Denial preserved state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Persisted open state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('open');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private issue hidden from outsider",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{outsiderToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404))"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.variables.get('caseTitle')) pm.variables.set('caseTitle','Refund '+pm.variables.replaceIn('{{$guid}}'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lifecycle",
+      "item": [
+        {
+          "name": "Report a refund failure",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{caseTitle}}\",\n  \"body\": \"Synthetic QA case\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Issue identity and submitted title',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.title).eq(pm.variables.get('caseTitle')); pm.variables.set('idx',data.number)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Close report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Persisted closed state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('closed');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read closed issue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Persisted closed state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('closed');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reopen report",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"state\": \"open\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Persisted open state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('open');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attach review note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Regression reproduced\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Capture comment',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.body).eq('Regression reproduced');pm.variables.set('comment',data.id)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove review note",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/comments/{{comment}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204))",
+                  "pm.test('Empty body',()=>{",
+                  " pm.expect(pm.response.text()).eq('')",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify removed note",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/comments/{{comment}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create triage label",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/labels",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"risk-{{$guid}}\",\n  \"color\": \"#008899\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Capture label',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.id).above(0);pm.variables.set('label',data.id)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set labels",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}/labels",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"labels\":[{{label}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Exactly one matching label',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.map(x=>x.id)).deep.eq([Number(pm.variables.get('label'))])",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeat identical PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}/labels",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"labels\":[{{label}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Exactly one matching label',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.map(x=>x.id)).deep.eq([Number(pm.variables.get('label'))])",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read label set",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}/labels"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Exactly one matching label',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.map(x=>x.id)).deep.eq([Number(pm.variables.get('label'))])",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read reopened report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Persisted open state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('open');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('caseTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing issue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed issue index",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404))"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.variables.get('caseTitle')) pm.variables.set('caseTitle','Refund '+pm.variables.replaceIn('{{$guid}}'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discovery",
+      "item": [
+        {
+          "name": "Report a refund failure",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{caseTitle}}\",\n  \"body\": \"Synthetic QA case\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Issue identity and submitted title',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.title).eq(pm.variables.get('caseTitle')); pm.variables.set('idx',data.number)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Archive entry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Separate identity',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.number).not.eq(Number(pm.variables.get('idx')))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues?state=open&limit=1&page=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Distinct results and total',()=>{",
+                  " const data=pm.response.json(); pm.expect(data).length(1);pm.expect(pm.response.headers.get('X-Total-Count')).eq('2');pm.variables.set('first',data[0].number)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues?state=open&limit=1&page=2"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Distinct results and total',()=>{",
+                  " const data=pm.response.json(); pm.expect(data).length(1);pm.expect(pm.response.headers.get('X-Total-Count')).eq('2');pm.expect(data[0].number).not.eq(Number(pm.variables.get('first')))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by unique title",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues?q=Refund&state=open"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Original issue only',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.map(x=>x.title)).deep.eq([pm.variables.get('caseTitle')])",
+                  "})"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.variables.get('caseTitle')) pm.variables.set('caseTitle','Refund '+pm.variables.replaceIn('{{$guid}}'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid input",
+      "item": [
+        {
+          "name": "Reject invalid title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{{payload}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422',()=>pm.response.to.have.status(422))",
+                  "pm.test('Structured error',()=>{",
+                  " const data=pm.response.json(); pm.expect(data.message).to.be.a('string').and.not.empty",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rejected input was not saved",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Empty repository',()=>{",
+                  " pm.expect(pm.response.json()).deep.eq([])",
+                  "})"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(!pm.iterationData.has('payload')) pm.variables.set('payload','{}')"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Title boundaries",
+      "item": [
+        {
+          "name": "Report a refund failure",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{resource}}/issues",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{caseTitle}}\",\n  \"body\": \"Synthetic QA case\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201))",
+                  "pm.test('Issue identity and stored title',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.title).eq(pm.variables.get('storedTitle')); pm.variables.set('idx',data.number)",
+                  "})"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read stored title including overflow marker",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "token {{ownerToken}}"
+              }
+            ],
+            "url": "{{resource}}/issues/{{idx}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200))",
+                  "pm.test('Persisted open state',()=>{",
+                  " pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"id\",\"number\",\"title\",\"state\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"number\":{\"type\":\"integer\",\"minimum\":1},\"title\":{\"type\":\"string\"},\"state\":{\"enum\":[\"open\",\"closed\"]}}}); const data=pm.response.json(); pm.expect(data.state).eq('open');pm.expect(data.number).eq(Number(pm.variables.get('idx')));pm.expect(data.title).eq(pm.variables.get('storedTitle'))",
+                  "})"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const length=Number(pm.iterationData.get('length')||1)\npm.variables.set('caseTitle','A'.repeat(length))\npm.variables.set('storedTitle',length===256?'A'.repeat(252)+'…':'A'.repeat(length))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

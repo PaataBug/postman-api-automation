@@ -1,0 +1,3 @@
+The lab binds only to 127.0.0.1:43872. Docker Compose owns two volumes under paata-gitea-api-lab. Reserve this project name for disposable data. Run npm run down to destroy those volumes and remove temporary accounts. Never use this command on a shared instance.
+
+The CLI creates random passwords and scoped API tokens in the container. The runner keeps them under .lab, which is ignored by Git. Work only in a trusted, private directory. Do not share traces, login state, docker logs or .lab. The owner needs write:user to provision repositories. Reader access is constrained by repository permissions. Registration, external avatars, SSH and Actions inside Gitea are disabled. The page size of two makes pagination cheap to reproduce.

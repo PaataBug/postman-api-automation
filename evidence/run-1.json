@@ -1,0 +1,378 @@
+[
+  {
+    "suite": "Access",
+    "name": "Owner identity",
+    "code": 200,
+    "ms": 72,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "No credentials",
+    "code": 401,
+    "ms": 7,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Invalid token",
+    "code": 401,
+    "ms": 7,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 65,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Reader sees report",
+    "code": 200,
+    "ms": 37,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Reader cannot close owner report",
+    "code": 403,
+    "ms": 41,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Denial preserved state",
+    "code": 200,
+    "ms": 115,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Access",
+    "name": "Private issue hidden from outsider",
+    "code": 404,
+    "ms": 44,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 74,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Close report",
+    "code": 201,
+    "ms": 97,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Read closed issue",
+    "code": 200,
+    "ms": 51,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Reopen report",
+    "code": 201,
+    "ms": 170,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Attach review note",
+    "code": 201,
+    "ms": 162,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Remove review note",
+    "code": 204,
+    "ms": 97,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Verify removed note",
+    "code": 404,
+    "ms": 87,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Create triage label",
+    "code": 201,
+    "ms": 47,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Set labels",
+    "code": 200,
+    "ms": 82,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Repeat identical PUT",
+    "code": 200,
+    "ms": 42,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Read label set",
+    "code": 200,
+    "ms": 75,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Read reopened report",
+    "code": 200,
+    "ms": 85,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Missing issue",
+    "code": 404,
+    "ms": 27,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Lifecycle",
+    "name": "Malformed issue index",
+    "code": 404,
+    "ms": 29,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Discovery",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 526,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Discovery",
+    "name": "Second report",
+    "code": 201,
+    "ms": 423,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Discovery",
+    "name": "Page 1",
+    "code": 200,
+    "ms": 199,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Discovery",
+    "name": "Page 2",
+    "code": 200,
+    "ms": 56,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Discovery",
+    "name": "Filter by unique title",
+    "code": 200,
+    "ms": 40,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 1",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 60,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 1",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 41,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 2",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 38,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 2",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 25,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 3",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 32,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 3",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 31,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 4",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 27,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 4",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 34,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 5",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 47,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 5",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 30,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 6",
+    "name": "Reject invalid title",
+    "code": 422,
+    "ms": 31,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Invalid input 6",
+    "name": "Rejected input was not saved",
+    "code": 200,
+    "ms": 27,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 1",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 75,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 1",
+    "name": "Read stored title including overflow marker",
+    "code": 200,
+    "ms": 32,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 254",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 180,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 254",
+    "name": "Read stored title including overflow marker",
+    "code": 200,
+    "ms": 66,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 255",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 74,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 255",
+    "name": "Read stored title including overflow marker",
+    "code": 200,
+    "ms": 33,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 256",
+    "name": "Report a refund failure",
+    "code": 201,
+    "ms": 90,
+    "ok": true,
+    "problem": ""
+  },
+  {
+    "suite": "Title boundaries 256",
+    "name": "Read stored title including overflow marker",
+    "code": 200,
+    "ms": 38,
+    "ok": true,
+    "problem": ""
+  }
+]

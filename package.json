@@ -1,0 +1,39 @@
+{
+  "name": "postman-api-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "up": "node environment/lab.mjs up",
+    "down": "node environment/lab.mjs down",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "test": "node scripts/run.mjs",
+    "smoke": "node scripts/run.mjs --smoke",
+    "compat": "node --test scripts/compat.test.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "eslint": "10.17.0",
+    "globals": "^17",
+    "newman": "6.2.3"
+  },
+  "overrides": {
+    "handlebars": "^4.7.10",
+    "lodash": "^4.17.24",
+    "underscore": "^1.13.8",
+    "node-forge": "^1.4.4",
+    "qs": "^6.16.1",
+    "flatted": "^3.4.2",
+    "semver@7": "^7.8.6",
+    "jose": "^4.15.5",
+    "httpntlm": "^1.8.14",
+    "@faker-js/faker": "10.6.0",
+    "uuid": "11.1.1",
+    "csv-parse": "7.0.3"
+  }
+}
