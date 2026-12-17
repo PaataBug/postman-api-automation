@@ -1,0 +1,49 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [full, smoke]
+        default: full
+  schedule:
+    - cron: "45 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [api]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run format
+      - run: npm audit --audit-level=moderate
+      - run: npm run compat
+      - run: npm run up
+      - name: Verify disposable instance
+        run: npm run ${{ (github.event_name == 'pull_request' || inputs.suite == 'smoke') && 'smoke' || 'test' }}
+      - if: always()
+        run: npm run down
+      - if: always()
+        run: echo "### ${{ matrix.target }} · ${{ job.status }} · see attached results" >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: results-${{ matrix.target }}
+          retention-days: 7
+          path: |
+            reports/

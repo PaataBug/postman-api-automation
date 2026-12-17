@@ -63,7 +63,11 @@ flowchart LR
 
 ## Verification
 
-I recorded the browser and API evidence locally against disposable Gitea instances. The reports in this repository are local runs.
+[![Verify on main](https://github.com/PaataBug/postman-api-automation/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/PaataBug/postman-api-automation/actions/workflows/checks.yml)
+
+Pull requests run the smoke collection. Pushes to main and Monday runs exercise the full Newman suite. Each run also checks dependency security and compatibility.
+
+I recorded the reports in this repository locally. For hosted results, open the badge and select a run. GitHub keeps the attached reports for seven days.
 
 ## Troubleshooting and next steps
 
